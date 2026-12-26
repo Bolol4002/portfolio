@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f2ed">
+  <title>PointPillars · CPU Inference — Sayooj S</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+</head>
+<body>
+
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a href="../index.html#hero" class="brand">SAYOOJ<b>S</b></a>
+      <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+      <div class="nav-links">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#education">Education</a>
+        <a href="../index.html#contact">Contact</a>
+        <a href="../resume.pdf" download class="nav-cta">Resume</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page pd">
+    <a class="back" href="../index.html#projects">← / Projects</a>
+    <div class="pd-head">
+      <h1>PointPillars · CPU Inference</h1>
+      <div class="tags"><span>PyTorch</span><span>OpenPCDet</span><span>NumPy</span><span>ROS Melodic</span><span>Three.js</span><span>Livox</span></div>
+      <div class="pd-links">
+        <a href="https://github.com/rajeshkavadi/PointPillarInference" target="_blank" rel="noopener" class="btn btn-primary">GitHub</a>
+      </div>
+    </div>
+
+    <figure class="pd-fig">
+      <img src="../img/projects/pointpillars-inference.svg" alt="PointPillars inference browser viewer: distance-coloured cloud, 5 m range rings and 3D boxes">
+    </figure>
+
+    <section class="dsec">
+      <h2>Overview</h2>
+      <p>Built during my internship at <strong>NRSC (ISRO)</strong>, Hyderabad (ended 23 December 2026). The project runs
+      the official <strong>OpenPCDet PointPillars checkpoint</strong> on <strong>CPU only</strong>, using the Livox ROS1
+      bag / PointCloud2 infrastructure from <code>livox_detection</code>. The model and its CUDA preprocessing are not
+      reused — there is no CUDA, spconv or compiled extension anywhere.</p>
+      <p>The first milestone works end to end: checkpoint load → bag frame → valid 3D boxes. Both viewers were exercised:
+      the ROS1 / RViz path and the default local <strong>three.js viewer</strong>, which needs no ROS at all.</p>
+    </section>
+
+    <section class="dsec">
+      <h2>Measured Results</h2>
+      <div class="stat-box">frame 0 · demo bag
+167,616 points  ->  90,308 in range  ->  17,538 pillars
+31 valid 3D boxes (score >= 0.1) · top: Car 0.9546
+preprocess 78.8 ms · network 4206.6 ms · decode 95.0 ms · NMS 647.9 ms
+total 5028.3 ms  ->  0.20 FPS on 4 CPU cores
+benchmark mean 4649.8 ms (0.22 FPS)</div>
+      <p class="quiet">This is a CPU-only validation pipeline; it is not real-time at the 10 Hz LiDAR rate.</p>
+    </section>
+
+    <section class="dsec">
+      <h2>How It Works</h2>
+      <ul>
+        <li><strong>Checkpoint</strong>: byte-identical to OpenPCDet KITTI <code>pointpillar_7728.pth</code>; <code>strict=True</code> load, 127 tensors, 4,834,888 parameters</li>
+        <li><strong>Pillars</strong>: deterministic NumPy pillar and voxel generation on the exact KITTI range and voxel size</li>
+        <li><strong>Backbone</strong>: dense <code>Conv2d</code> / <code>ConvTranspose2d</code> BEV network, mathematically equivalent to sparse convolution on one dense BEV plane</li>
+        <li><strong>Post-process</strong>: pure-PyTorch rotated 3D IoU and greedy class-agnostic NMS, checked against an independent scalar reference (max error 1.0e-7)</li>
+        <li><strong>Input</strong>: explicit PointCloud2 field parsing; these bags have no intensity field, so the default <code>INTENSITY_MODE=zero</code> fills the 4th VFE feature with 0.0 and prints a warning</li>
+        <li><strong>Classes</strong>: Car, Pedestrian, Cyclist</li>
+      </ul>
+    </section>
+
+    <section class="dsec">
+      <h2>Browser Viewer</h2>
+      <ul>
+        <li>Local three.js viewer with no ROS, no rosbridge and no RViz — plain <code>http.server</code> plus a small WebSocket server; three.js is vendored for offline use</li>
+        <li>Cloud colourised by distance (Height and Intensity modes also available)</li>
+        <li><strong>5 m range rings to 70 m</strong>, cardinal spokes and a live range legend</li>
+        <li>3D wireframe boxes with <code>class score · distance</code> labels; TOP / 3D / FRONT camera presets</li>
+        <li><strong>Persistent map</strong>: scans accumulate instead of replacing each other; scan-to-scan FFT cross-correlation estimates the sensor motion, with Follow and Recenter controls</li>
+        <li>Bag mode replays without <code>roscore</code>, or ROS mode mirrors the detector node; optional Cloudflare quick tunnel for remote viewing</li>
+      </ul>
+    </section>
+
+    <section class="dsec">
+      <h2>Known Limitations</h2>
+      <ul>
+        <li>The checkpoint is a KITTI forward-view model trained with intensity; the bags are 360° Livox scans without intensity, so accuracy is degraded and false positives are expected</li>
+        <li>CPU inference runs at about 0.2 FPS — functional validation, not real-time detection</li>
+        <li>The map pose is translation-only and scan-based, so it can drift; detection runs on the current frame only</li>
+      </ul>
+    </section>
+
+    <section class="dsec">
+      <h2>Tools &amp; Platform</h2>
+      <ul>
+        <li>Ubuntu 18.04 · ROS Melodic · Python 3.6</li>
+        <li>PyTorch 1.10.2+cpu · NumPy 1.19.5 · PyYAML</li>
+        <li>three.js r128 (vendored) · Cloudflare quick tunnel (optional)</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    <div class="foot">
+      <span class="fb">Sayooj<b>S</b> · Hardware Engineer</span>
+      <span>Electronics &amp; VLSI · KLU Hyderabad</span>
+      <span>© 2026 Sayooj S</span>
+    </div>
+  </footer>
+
+  <script src="../main.js"></script>
+</body>
+</html>

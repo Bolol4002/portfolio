@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f2ed">
+  <title>LiDAR Live · Dashboard &amp; DSM — Sayooj S</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+</head>
+<body>
+
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a href="../index.html#hero" class="brand">SAYOOJ<b>S</b></a>
+      <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+      <div class="nav-links">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#education">Education</a>
+        <a href="../index.html#contact">Contact</a>
+        <a href="../resume.pdf" download class="nav-cta">Resume</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page pd">
+    <a class="back" href="../index.html#projects">← / Projects</a>
+    <div class="pd-head">
+      <h1>LiDAR Live · Dashboard &amp; DSM</h1>
+      <div class="tags"><span>Livox Mid-360</span><span>ROS Melodic</span><span>FAST-LIO2</span><span>Flask</span><span>Three.js</span><span>GeoTIFF</span></div>
+      <div class="pd-links">
+        <a href="https://github.com/rajeshkavadi/LiDARdashboard" target="_blank" rel="noopener" class="btn btn-primary">GitHub</a>
+      </div>
+    </div>
+
+    <figure class="pd-fig">
+      <img src="../img/projects/lidar-dashboard.svg" alt="LiDAR Live web dashboard: live point cloud, SLAM map and DSM">
+    </figure>
+
+    <section class="dsec">
+      <h2>Overview</h2>
+      <p>Built during my internship at <strong>NRSC (ISRO)</strong>, Hyderabad (ended 23 December 2026). A complete toolkit
+      for a <strong>Livox Mid-360 / Mid-360S LiDAR</strong>: a read-only live web dashboard, a standalone recorder for a
+      laptop or Jetson Nano, and a post-recording georeferenced DSM.</p>
+      <p>The dashboard shows the <strong>live point cloud</strong>, the <strong>SLAM global map and trajectory</strong>, and an
+      incremental <strong>Digital Surface Model</strong> on a map. The recorder stores raw sensor data (PCD + IMU + odometry +
+      GPS) to disk and writes a quality report when stopped. The DSM step turns a finished recording into a georeferenced
+      GeoTIFF surface model with JSON metadata and two PNG previews.</p>
+    </section>
+
+    <section class="dsec">
+      <h2>Pipeline</h2>
+      <div class="stat-box">Livox Mid-360S  --UDP-->  livox_ros_driver  -->  /livox/lidar + /livox/imu
+        -->  FAST-LIO2  -->  /Odometry, /cloud_registered, /path
+        -->  SLAM web bridge (voxel de-dup, 20 m tiles)  -->  Flask  -->  browser (Three.js)
+        -->  dem_service / incremental DSM worker (NumPy)  -->  /ws/dem, /api/dem/export.tif</div>
+      <p>ROS Melodic nodes run on Python 2 and the web backend and DSM tools on Python 3. The stack runs on x86-64
+      laptops and aarch64 Jetson Nano boards, with no GPU.</p>
+    </section>
+
+    <section class="dsec">
+      <h2>Key Features</h2>
+      <ul>
+        <li>Three.js browser views: <strong>FRONT, BACK, LEFT, RIGHT, TOP</strong> (5 m range rings) and an orbit <strong>FREE VIEW</strong></li>
+        <li>Colour modes: height, intensity and distance</li>
+        <li><strong>FAST-LIO2</strong> SLAM map and trajectory, with an optional pose-graph loop-closure backend</li>
+        <li><strong>Incremental DSM</strong>: 0.5 m cells, voxel noise filter, 3rd-highest-z per cell, median of the last three observations</li>
+        <li>Post-recording <strong>georeferenced GeoTIFF</strong> DSM — WGS-84 / UTM, Float32, nodata −9999, plus <code>dsm_geo.json</code></li>
+        <li>Two 1200×900 PNG previews (<code>dsm_geo_top.png</code>, <code>dsm_geo_iso.png</code>) with embedded metadata</li>
+        <li>Standalone recorder: chunked PCD, IMU, odometry, GPS/NMEA, health log and a PASS / WARN / FAIL report</li>
+        <li>GPS / SBAS status from <code>gpsd</code>; exports over <code>/api</code> for map PCD, trajectory CSV, DSM GeoTIFF and JSON</li>
+      </ul>
+    </section>
+
+    <section class="dsec">
+      <h2>DSM Output</h2>
+      <figure class="pd-fig">
+        <img src="../img/projects/lidar-dsm-output.svg" alt="Georeferenced DSM output — north-up top view and isometric preview">
+      </figure>
+      <p>When a live recording stops, <code>tools/post_record_dsm.py</code> runs automatically and merges the chunk
+      summaries into a final surface. Ground control comes from the recorded GPS fixes (u-blox 7, GGA quality 1 or 2),
+      and the output raster carries pixel scale, tiepoint, UTM EPSG and nodata GeoTIFF tags.</p>
+      <p class="quiet">The live preview in the browser is approximate by design; the final GeoTIFF and JSON are exact.
+      There is no DTM (bare-earth) processing — the surface is the highest robust surface per 0.5 m cell.</p>
+    </section>
+
+    <section class="dsec">
+      <h2>Tools &amp; Platform</h2>
+      <ul>
+        <li>Host: Ubuntu 18.04 · x86-64 laptop or aarch64 Jetson Nano · no GPU</li>
+        <li>ROS Melodic (Python 2.7 nodes) · FAST-LIO2 · livox_ros_driver</li>
+        <li>Python 3 · Flask · NumPy · Three.js (vendored)</li>
+        <li>Sensor: Livox Mid-360 / Mid-360S · optional u-blox 7 GPS via gpsd</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    <div class="foot">
+      <span class="fb">Sayooj<b>S</b> · Hardware Engineer</span>
+      <span>Electronics &amp; VLSI · KLU Hyderabad</span>
+      <span>© 2026 Sayooj S</span>
+    </div>
+  </footer>
+
+  <script src="../main.js"></script>
+</body>
+</html>

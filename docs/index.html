@@ -19,6 +19,7 @@
         <a href="#hero">Home</a>
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
+        <a href="#experience">Experience</a>
         <a href="#projects">Projects</a>
         <a href="#education">Education</a>
         <a href="#contact">Contact</a>
@@ -43,6 +44,7 @@
           <span class="chip">Hardware Verification</span>
           <span class="chip">CPU Microarchitecture</span>
           <span class="chip">FPGA / ASIC Flow</span>
+          <span class="chip">LiDAR / ROS</span>
           <span class="chip">Linux</span>
         </div>
 
@@ -90,6 +92,10 @@
             parsing logs, and keeping my whole lab reproducible. I've driven a Verilog design all the way from RTL
             to GDS in OpenLane, and I'm currently researching a <strong>configurable AI accelerator</strong> for
             an embedded RISC-V core on FPGA.</p>
+            <p>During my internship at <strong>NRSC (ISRO)</strong>, Hyderabad, I built a live <strong>LiDAR dashboard</strong>
+            for a Livox Mid-360 — point cloud, SLAM map and incremental DSM in the browser — and a <strong>CPU-only
+            PointPillars</strong> 3D detection pipeline with its own three.js viewer.</p>
+
             <p>I'm looking for <strong>hardware verification, RTL design, and VLSI</strong> opportunities where I
             can contribute to real silicon.</p>
 
@@ -111,7 +117,7 @@
       <div class="page">
         <div class="metrics">
           <div class="metric"><b>9.61</b><span>CGPA · B.Tech ECE</span></div>
-          <div class="metric"><b>19</b><span>Engineering projects</span></div>
+          <div class="metric"><b>21</b><span>Engineering projects</span></div>
           <div class="metric"><b>RTL→GDS</b><span>Full PD flow run</span></div>
           <div class="metric"><b>2027</b><span>Graduation year</span></div>
         </div>
@@ -153,6 +159,9 @@
               <li>Git</li>
               <li>Linux / Unix</li>
               <li>ESP32 / Arduino</li>
+              <li>ROS Melodic / FAST-LIO2</li>
+              <li>PyTorch / OpenPCDet</li>
+              <li>Flask / Three.js</li>
               <li>TensorFlow / Keras / OpenCV</li>
             </ul>
           </div>
@@ -169,6 +178,7 @@
               <li>FPGA Design Flows</li>
               <li>ASIC Physical Design (RTL→GDS)</li>
               <li>Bus Protocols (APB, Wishbone, UART)</li>
+              <li>LiDAR SLAM &amp; Georeferencing</li>
               <li>Power-Aware Design</li>
             </ul>
           </div>
@@ -181,6 +191,8 @@
               <li>Computer Architecture</li>
               <li>Embedded Systems</li>
               <li>Analog &amp; Mixed-Signal</li>
+              <li>LiDAR / Point Cloud Processing</li>
+              <li>3D Object Detection</li>
               <li>Edge AI / Computer Vision</li>
             </ul>
           </div>
@@ -188,11 +200,33 @@
       </div>
     </section>
 
+    <!-- ── EXPERIENCE ───────────────────────────────────────── -->
+    <section id="experience" class="sec">
+      <div class="page">
+        <div class="sec-head">
+          <span class="sec-num">/03</span>
+          <h2 class="sec-title">Experience<em>.</em></h2>
+          <div class="sec-line"></div>
+        </div>
+
+        <ol class="timeline">
+          <li class="is-pinned">
+            <div class="t-item">
+              <div class="t-year">2026 · Ended 23 Dec</div>
+              <h3>Internship — LiDAR Dashboard &amp; PointPillars Inference</h3>
+              <p>NRSC · National Remote Sensing Centre (ISRO), Hyderabad · <span class="gpa">LiDAR · SLAM · 3D Object Detection</span></p>
+              <p class="t-note">Built a live LiDAR dashboard with incremental DSM generation on a Livox Mid-360 (FAST-LIO2, Flask, Three.js), and a CPU-only PointPillars inference pipeline with its own browser viewer.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <!-- ── PROJECTS ─────────────────────────────────────────── -->
     <section id="projects" class="sec">
       <div class="page">
         <div class="sec-head">
-          <span class="sec-num">/03</span>
+          <span class="sec-num">/04</span>
           <h2 class="sec-title">Projects<em>.</em></h2>
           <div class="sec-line"></div>
         </div>
@@ -204,10 +238,37 @@
           <button class="filter-btn" data-filter="pd">Physical Design</button>
           <button class="filter-btn" data-filter="power">Power &amp; Analog</button>
           <button class="filter-btn" data-filter="verif">Verification</button>
+          <button class="filter-btn" data-filter="sensing">LiDAR &amp; Perception</button>
           <button class="filter-btn" data-filter="tooling">Tooling &amp; Lab</button>
         </div>
 
         <div class="projects-grid">
+
+          <article class="proj proj--featured reg" data-cat="sensing">
+            <img src="img/projects/lidar-dashboard.svg" alt="LiDAR Live web dashboard: live point cloud, SLAM map and DSM" class="proj-img" loading="lazy" decoding="async">
+            <div class="proj-top"><span class="proj-cat"><b>LiDAR &amp; Perception</b> · NRSC (ISRO) Internship</span></div>
+            <h3><a href="projects/lidar-dashboard.html">LiDAR Live · Dashboard &amp; DSM</a></h3>
+            <div class="tags"><span>ROS Melodic</span><span>FAST-LIO2</span><span>Flask</span><span>Three.js</span><span>GeoTIFF</span></div>
+            <p class="proj-desc">Live dashboard for a Livox Mid-360 LiDAR: point cloud, FAST-LIO2 SLAM map and trajectory, and
+            an incremental 0.5 m DSM in the browser. Records raw sessions and exports a georeferenced GeoTIFF DSM.</p>
+            <div class="proj-links">
+              <a href="projects/lidar-dashboard.html">Details</a>
+              <a href="https://github.com/rajeshkavadi/LiDARdashboard" target="_blank" rel="noopener" class="gh">GitHub</a>
+            </div>
+          </article>
+
+          <article class="proj proj--featured reg" data-cat="sensing">
+            <img src="img/projects/pointpillars-inference.svg" alt="PointPillars inference browser viewer with 3D boxes" class="proj-img" loading="lazy" decoding="async">
+            <div class="proj-top"><span class="proj-cat"><b>LiDAR &amp; Perception</b> · NRSC (ISRO) Internship</span></div>
+            <h3><a href="projects/pointpillars-inference.html">PointPillars · CPU Inference</a></h3>
+            <div class="tags"><span>PyTorch</span><span>OpenPCDet</span><span>NumPy</span><span>ROS</span><span>three.js</span></div>
+            <p class="proj-desc">PointPillars 3D object detection on CPU only — the OpenPCDet KITTI checkpoint re-implemented
+            in pure PyTorch with NumPy pillars, rotated 3D IoU and NMS, over Livox ROS bags with a local browser viewer.</p>
+            <div class="proj-links">
+              <a href="projects/pointpillars-inference.html">Details</a>
+              <a href="https://github.com/rajeshkavadi/PointPillarInference" target="_blank" rel="noopener" class="gh">GitHub</a>
+            </div>
+          </article>
 
           <article class="proj proj--featured reg" data-cat="cpu">
             <img src="img/projects/configurable-ai-acceleration.svg" alt="AI accelerator co-processor diagram" class="proj-img" loading="lazy" decoding="async">
@@ -465,7 +526,7 @@
     <section id="education" class="sec">
       <div class="page">
         <div class="sec-head">
-          <span class="sec-num">/04</span>
+          <span class="sec-num">/05</span>
           <h2 class="sec-title">Education<em>.</em></h2>
           <div class="sec-line"></div>
         </div>
@@ -501,7 +562,7 @@
     <section id="contact" class="sec">
       <div class="page">
         <div class="sec-head">
-          <span class="sec-num">/05</span>
+          <span class="sec-num">/06</span>
           <h2 class="sec-title">Contact<em>.</em></h2>
           <div class="sec-line"></div>
         </div>
