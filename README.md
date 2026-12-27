@@ -14,8 +14,9 @@ No framework and no build step — plain HTML, CSS and JavaScript, served by Git
 .
 ├── docs/                  # the published site (GitHub Pages source, branch main)
 │   ├── index.html         # single page: hero, about, skills, experience, projects, education, contact
-│   ├── style.css          # the whole design system (tokens, layout, responsive rules)
-│   ├── main.js            # nav toggle, scrollspy, project filter
+│   ├── style.css          # the whole design system (light + dark tokens, layout, responsive rules)
+│   ├── theme.js           # sets light/dark theme before first paint (no flash)
+│   ├── main.js            # nav toggle, theme switch, scrollspy, project filter
 │   ├── resume.pdf         # downloadable resume
 │   ├── me.jpg             # portrait
 │   ├── favicon.ico
@@ -84,6 +85,10 @@ python3 -m http.server 3000 --directory docs
 
 - **Palette** — paper `#f4f2ed`, card `#f8f6f2`, ink `#14130f`, greys between them.
   No hue anywhere. All colour tokens live in `:root` in `docs/style.css`.
+- **Dark theme** — the `DARK` / `LIGHT` button in the top bar switches theme on every page.
+  Dark tokens live in `html[data-theme="dark"]` in `docs/style.css`. The choice is saved in
+  `localStorage` under the key `theme`; first visit follows the system setting.
+  `docs/theme.js` applies it before first paint, so the page does not flash.
 - **Type** — Space Mono for display headings, JetBrains Mono for body and labels.
 - **Imagery** — figures are rendered grayscale with a CSS filter, so screenshots
   and diagrams do not need to be recoloured by hand.
